@@ -10,7 +10,7 @@ ground = pygame.image.load("C:\\Users\\sgarg\\OneDrive\\Desktop\\Python pro game
 Background = pygame.image.load("C:\\Users\\sgarg\\OneDrive\\Desktop\\Python pro game develpoer\\flappy\\background flappy.png")
 ground_scroll = 0
 scroll_speed = 1
-Flying = True
+Flying = False
 Gameover = False
 #groups 
 Pipegroup = pygame.sprite.Group()
@@ -52,19 +52,29 @@ class Bird(pygame.sprite.Sprite):
     def update(self):
         if Flying == True:
             self.velocity += 0.1 
-            print(self.velocity)
             if self.velocity > 20:
-                self.velocity = 1
-
+                self.velocity = 0.5
             if self.rect.bottom < 500:
                 self.rect.y += self.velocity
         if Gameover == False:
             if pygame.mouse.get_pressed()[0] == 1 and self.click == False:
                 self.click = True
-                self.velocity -= 15
-                 
-
-
+                self.velocity -= 5
+            if pygame.mouse.get_pressed()[0] == 0:
+                self.click = False
+            flap_cool_down = 5
+            self.count += 1
+            if self.count > flap_cool_down:
+                self.count = 0
+                self.index += 1
+                print(len(self.flappy))
+                if self.index >= len(self.flappy):
+                    self.index = 0
+                self.image = self.flappy[self.index]
+                self.image = pygame.transform.rotate(self.flappy[self.index],self.velocity*-5)
+        else:
+            self.image = pygame.transform.rotate(self.flappy[self.index],90)
+           
 
 
 
@@ -79,6 +89,10 @@ while True:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
+        if event.type == pygame.MOUSEBUTTONDOWN and Flying == False and Gameover == False:
+            Flying = True
+
+
 
     #need to do it outside of for loop 
     screen.blit(Background,(0,-100))
@@ -88,24 +102,28 @@ while True:
     birdgroup.draw(screen)
     birdgroup.update()
 
+    if Flappybird.rect.bottom > 500:
+        Gameover =  True
+        Flying = False
+        
+
     if not Gameover and Flying:
         timenow = pygame.time.get_ticks()
         if timenow - lastpipe > Pipefrequency:
+    
+        
             
             Pipe_H=random.randint(-100,100)
             bottom_p = Pipe(WIDTH,(HEIGHT/2)+Pipe_H,-1)
             top_p = Pipe(WIDTH,(HEIGHT/2)+Pipe_H-150,1)
+
         
-
-
 
             Pipegroup.add(bottom_p)
             Pipegroup.add(top_p)
             lastpipe = timenow
         Pipegroup.update()
-
-    ground_scroll -= scroll_speed
-
+        ground_scroll -= scroll_speed
 
 #restting the ground
     if ground_scroll < -50 :
